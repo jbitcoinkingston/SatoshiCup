@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satoshi Cup 2025/2026 - Kingston Hockey</title>
+    
+    <style>
+        /* RESET AND BASE STYLES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #FFB300;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* LOADING SEQUENCE STYLES */
+        #loading-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease-out;
+        }
+
+        #loading-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* SPLIT FLAP DISPLAY */
+        .split-flap-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .split-flap {
+            width: 50px;
+            height: 70px;
+            background-color: #1a1a1a;
+            border: 2px solid #333;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flap {
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #000;
+            overflow: hidden;
+        }
+
+        .flap-top {
+            top: 0;
+            transform-origin: bottom;
+            border-bottom: 1px solid #000;
+        }
+
+        .flap-bottom {
+            bottom: 0;
+            transform-origin: top;
+        }
+
+        .flap.orange {
+            background-color: #FFB300;
+        }
+
+        .flap.black {
+            background-color: #000;
+            color: #FFB300;
+        }
+
+        @keyframes flipTop {
+            0% { transform: rotateX(0deg); }
+            100% { transform: rotateX(-90deg); }
+        }
+
+        @keyframes flipBottom {
+            0% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0deg); }
+        }
+
+        /* OPENDIME ANIMATION */
+        .opendime-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        .opendime {
+            width: 200px;
+            height: 60px;
+            background-color: transparent;
+            border: 3px solid #FFB300;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+            background-image: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 179, 0, 0.1) 2px,
+                    rgba(255, 179, 0, 0.1) 4px
+                );
+        }
+
+        .opendime-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background-color: #FFB300;
+            transition: height 2s ease-out;
+            box-shadow: inset 0 0 20px rgba(255, 149, 0, 0.8);
+        }
+
+        .bitcoin-logo {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            color: #FFB300;
+            opacity: 0;
+            transition: opacity 0.5s;
+            text-shadow: 0 0 10px #FFB300;
+        }
+
+        .opendime-pcb {
+            position: absolute;
+            bottom: 5px;
+            left: 10px;
+            font-size: 8px;
+            color: #00FF00;
+            opacity: 0.3;
+            font-family: monospace;
+        }
+
+        /* TERMINAL STYLES */
+        .terminal-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            max-width: 90vw;
+            opacity: 0;
+        }
+
+        .terminal {
+            background-color: #0a0a0a;
+            border: 2px solid #00ff00;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #00ff00;
+            text-shadow: 0 0 5px #00ff00;
+            position: relative;
+        }
+
+        .terminal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 255, 0, 0.03),
+                    rgba(0, 255, 0, 0.03) 1px,
+                    transparent 1px,
+                    transparent 2px
+                );
+            pointer-events: none;
+        }
+
+        .terminal-line {
+            opacity: 0;
+            animation: typeLine 0.1s forwards;
+        }
+
+        @keyframes typeLine {
+            to { opacity: 1; }
+        }
+
+        .progress-bar {
+            display: inline-block;
+            width: 100px;
+            margin-left: 10px;
+        }
+
+        /* PARTICLE EXPLOSION */
+        @keyframes particle {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--x), var(--y)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background-color: #FFB300;
+            animation: particle 1s ease-out forwards;
+        }
+
+        /* MAIN SITE STYLES */
+        #main-container {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: auto;
+        }
+
+        /* BACKGROUND GRID */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 179, 0, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 179, 0, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* HEADER */
+        .header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .title {
+            font-size: clamp(36px, 8vw, 72px);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 5px;
+            text-shadow: 0 0 20px #FFB300;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #FF9500;
+            letter-spacing: 2px;
+        }
+
+        .season-badge {
+            display: inline-block;
+            background-color: #FF9500;
+            color: #000;
+            padding: 5px 15px;
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+
+        /* LEADERBOARD */
+        .leaderboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .leaderboard-header {
+            display: grid;
+            grid-template-columns: 2.5fr 1fr 1fr 1fr 1.5fr 1fr;
+            gap: 15px;
+            padding: 20px;
+            border-bottom: 2px solid #FFB300;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 14px;
+        }
+
+        .player-row {
+            display: grid;
+            grid-template-columns: 2.5fr 1fr 1fr 1fr 1.5fr 1fr;
+            gap: 15px;
+            padding: 20px;
+            margin: 10px 0;
+            background-color: rgba(255, 179, 0, 0.05);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-out;
+            position: relative;
+        }
+
+        .player-row:hover {
+            border-color: #FFB300;
+            background-color: rgba(255, 179, 0, 0.1);
+            transform: translateX(10px);
+            box-shadow: 0 0 20px rgba(255, 179, 0, 0.3);
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .player-number {
+            font-size: 20px;
+            color: #FF9500;
+            font-weight: bold;
+            min-width: 40px;
+        }
+
+        .player-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #FFB300;
+            text-shadow: 0 0 10px #FFB300;
+        }
+
+        .team-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+
+        .team-kingston {
+            background-color: #FF0000;
+            color: white;
+        }
+
+        .team-metcalfe {
+            background-color: #008000;
+            color: white;
+        }
+
+        .stat {
+            font-size: 24px;
+            font-family: 'Courier New', monospace;
+            color: #FF9500;
+            text-align: center;
+            position: relative;
+        }
+
+        .special-bonus {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #00FF41;
+            color: #000;
+            font-size: 10px;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-weight: bold;
+        }
+
+        /* SEVEN SEGMENT DISPLAY FOR NUMBERS */
+        .seven-segment {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            letter-spacing: 3px;
+            background-color: #0a0a0a;
+            padding: 5px 10px;
+            border: 1px solid #333;
+            display: inline-block;
+            text-shadow: 0 0 5px currentColor;
+        }
+
+        /* FLIP CLOCK ANIMATION */
+        @keyframes flipNumber {
+            0% { transform: rotateX(0deg); }
+            50% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0deg); }
+        }
+
+        .flip-number {
+            animation: flipNumber 0.6s ease-in-out;
+        }
+
+        /* PLAYER CARDS */
+        .player-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotateY(180deg) scale(0);
+            width: 450px;
+            height: 600px;
+            background-color: #1a1a1a;
+            border: 3px solid #FFB300;
+            border-radius: 10px;
+            padding: 30px;
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.5s ease;
+            box-shadow: 0 0 50px rgba(255, 179, 0, 0.5);
+            backface-visibility: hidden;
+        }
+
+        .player-card.active {
+            transform: translate(-50%, -50%) rotateY(0deg) scale(1);
+            opacity: 1;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .card-player-name {
+            font-size: 28px;
+            color: #FFB300;
+            text-shadow: 0 0 20px #FFB300;
+            margin-bottom: 5px;
+        }
+
+        .card-nickname {
+            font-size: 16px;
+            color: #FF9500;
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+
+        .card-number {
+            font-size: 48px;
+            color: #FF9500;
+        }
+
+        .card-team {
+            font-size: 14px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .sprite-container {
+            width: 100%;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            position: relative;
+            background-color: rgba(255, 179, 0, 0.05);
+            border: 2px solid #333;
+            image-rendering: pixelated;
+            overflow: hidden;
+        }
+
+        /* 8-BIT PLAYER SPRITES */
+        .player-sprite {
+            width: 80px;
+            height: 120px;
+            position: relative;
+            image-rendering: pixelated;
+        }
+
+        .sprite-theodore {
+            animation: skate 2s ease-in-out infinite;
+        }
+
+        @keyframes skate {
+            0%, 100% { transform: translateX(-20px); }
+            50% { transform: translateX(20px); }
+        }
+
+        .sprite-tate {
+            animation: stickhandle 1s ease-in-out infinite;
+        }
+
+        @keyframes stickhandle {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-5px) rotate(-5deg); }
+            75% { transform: translateX(5px) rotate(5deg); }
+        }
+
+        .sprite-emmett {
+            animation: pass 3s ease-in-out infinite;
+        }
+
+        @keyframes pass {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(0) rotate(180deg); }
+        }
+
+        /* Pixel Art Construction */
+        .pixel {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+        }
+
+        .puck {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #000;
+            border-radius: 50%;
+            animation: puckMove 2s ease-in-out infinite;
+        }
+
+        @keyframes puckMove {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -20px); }
+        }
+
+        .speed-lines {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #FFB300, transparent);
+            opacity: 0;
+            animation: speedLine 2s ease-in-out infinite;
+        }
+
+        @keyframes speedLine {
+            0%, 100% { opacity: 0; transform: translateX(-100%); }
+            50% { opacity: 1; transform: translateX(100%); }
+        }
+
+        .card-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .card-stat-box {
+            background-color: #0a0a0a;
+            border: 2px solid #FF9500;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .card-stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .card-stat-value {
+            font-size: 24px;
+            color: #FFB300;
+            font-weight: bold;
+        }
+
+        .satoshi-meter {
+            width: 100%;
+            height: 30px;
+            background-color: #0a0a0a;
+            border: 2px solid #FF9500;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .satoshi-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF9500, #FFB300);
+            transition: width 1s ease;
+            box-shadow: 0 0 10px #FFB300;
+            position: relative;
+        }
+
+        .satoshi-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3));
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-20px); }
+            100% { transform: translateX(20px); }
+        }
+
+        .satoshi-style {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            color: #FF9500;
+            font-style: italic;
+        }
+
+        .superpower {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(255, 179, 0, 0.1);
+            border: 1px solid #FF9500;
+            font-size: 12px;
+            color: #FFB300;
+            text-align: center;
+        }
+
+        .close-card {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #FF9500;
+            transition: transform 0.3s;
+        }
+
+        .close-card:hover {
+            transform: rotate(90deg);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-2px); }
+            40% { transform: translateX(2px); }
+            60% { transform: translateX(-1px); }
+            80% { transform: translateX(1px); }
+        }
+
+        /* BITCOIN RAIN */
+        .btc-rain {
+            position: fixed;
+            top: -20px;
+            font-size: 20px;
+            color: #FFB300;
+            opacity: 0.3;
+            animation: rain 3s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rain {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 768px) {
+            .leaderboard-header,
+            .player-row {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .leaderboard-header > div:not(:first-child) {
+                display: none;
+            }
+            
+            .player-row > div:not(.player-info) {
+                display: inline-block;
+                margin: 5px;
+            }
+            
+            .player-row > div:not(.player-info)::before {
+                content: attr(data-label) ": ";
+                color: #999;
+                font-size: 12px;
+            }
+            
+            .player-card {
+                width: 90vw;
+                height: auto;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            
+            .terminal-container {
+                width: 90vw;
+            }
+
+            .player-info {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* BITCOIN SYMBOL */
+        .btc-symbol {
+            font-family: Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOADING SEQUENCE -->
+    <div id="loading-container">
+        <!-- Split Flap Display -->
+        <div class="split-flap-container" id="split-flap">
+            <!-- Will be populated by JavaScript -->
+        </div>
+        
+        <!-- Opendime Animation -->
+        <div class="opendime-container" id="opendime-container">
+            <div class="opendime">
+                <div class="opendime-fill" id="opendime-fill"></div>
+                <div class="bitcoin-logo btc-symbol" id="btc-logo">₿</div>
+                <div class="opendime-pcb">COINKITE</div>
+            </div>
+        </div>
+        
+        <!-- Terminal -->
+        <div class="terminal-container" id="terminal-container">
+            <div class="terminal" id="terminal">
+                <!-- Terminal content will be added by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN SITE -->
+    <div id="main-container">
+        <div class="bg-grid"></div>
+        
+        <div class="header">
+            <h1 class="title">SATOSHI CUP</h1>
+            <p class="subtitle">PROOF OF WORK ON ICE</p>
+            <div class="season-badge">2025/2026 SEASON</div>
+        </div>
+
+        <div class="leaderboard">
+            <div class="leaderboard-header">
+                <div>PLAYER</div>
+                <div>GOALS</div>
+                <div>ASSISTS</div>
+                <div>WINS</div>
+                <div>SATOSHIS</div>
+                <div>BONUS</div>
+            </div>
+
+            <!-- PLAYER DATA - EDIT THESE VALUES WEEKLY -->
+            <div class="player-row" onclick="showPlayerCard('theodore')" data-team="kingston">
+                <div class="player-info">
+                    <span class="player-number">#16</span>
+                    <span class="player-name">THEODORE</span>
+                    <span class="team-badge team-kingston">KC</span>
+                </div>
+                <div class="stat seven-segment" data-label="Goals" id="theodore-goals-stat">0</div>  <!-- UPDATE GOALS -->
+                <div class="stat seven-segment" data-label="Assists" id="theodore-assists-stat">0</div>  <!-- UPDATE ASSISTS -->
+                <div class="stat seven-segment" data-label="Wins" id="theodore-wins-stat">0</div>  <!-- UPDATE WINS -->
+                <div class="stat seven-segment" data-label="Sats" id="theodore-sats">0</div>
+                <div class="stat" data-label="Bonus" id="theodore-bonus">
+                    <!-- ADD BONUS HERE IF HAT TRICK/SHUTOUT: <span class="special-bonus">HAT</span> -->
+                </div>
+            </div>
+
+            <div class="player-row" onclick="showPlayerCard('tate')" data-team="kingston">
+                <div class="player-info">
+                    <span class="player-number">#4</span>
+                    <span class="player-name">TATE</span>
+                    <span class="team-badge team-kingston">KC</span>
+                </div>
+                <div class="stat seven-segment" data-label="Goals" id="tate-goals-stat">0</div>  <!-- UPDATE GOALS -->
+                <div class="stat seven-segment" data-label="Assists" id="tate-assists-stat">0</div>  <!-- UPDATE ASSISTS -->
+                <div class="stat seven-segment" data-label="Wins" id="tate-wins-stat">0</div>  <!-- UPDATE WINS -->
+                <div class="stat seven-segment" data-label="Sats" id="tate-sats">0</div>
+                <div class="stat" data-label="Bonus" id="tate-bonus">
+                    <!-- ADD BONUS HERE IF HAT TRICK/SHUTOUT: <span class="special-bonus">HAT</span> -->
+                </div>
+            </div>
+
+            <div class="player-row" onclick="showPlayerCard('emmett')" data-team="metcalfe">
+                <div class="player-info">
+                    <span class="player-number">#7</span>
+                    <span class="player-name">EMMETT</span>
+                    <span class="team-badge team-metcalfe">MJ</span>
+                </div>
+                <div class="stat seven-segment" data-label="Goals" id="emmett-goals-stat">0</div>  <!-- UPDATE GOALS -->
+                <div class="stat seven-segment" data-label="Assists" id="emmett-assists-stat">0</div>  <!-- UPDATE ASSISTS -->
+                <div class="stat seven-segment" data-label="Wins" id="emmett-wins-stat">0</div>  <!-- UPDATE WINS -->
+                <div class="stat seven-segment" data-label="Sats" id="emmett-sats">0</div>
+                <div class="stat" data-label="Bonus" id="emmett-bonus">
+                    <!-- ADD BONUS HERE IF HAT TRICK/SHUTOUT: <span class="special-bonus">HAT</span> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLAYER CARDS -->
+    <div class="player-card" id="theodore-card">
+        <span class="close-card" onclick="closePlayerCard('theodore')">×</span>
+        <div class="card-header">
+            <div class="card-player-name">THEODORE</div>
+            <div class="card-nickname">"Thunder Ted"</div>
+            <div class="card-number">#16</div>
+            <div class="card-team">Kingston Canadians</div>
+        </div>
+        <div class="sprite-container">
+            <div class="speed-lines" style="top: 50%;"></div>
+            <div class="speed-lines" style="top: 40%;"></div>
+            <div class="speed-lines" style="top: 60%;"></div>
+            <canvas id="theodore-sprite" class="player-sprite sprite-theodore" width="80" height="120"></canvas>
+            <div class="puck" style="bottom: 30px; left: 60%;"></div>
+        </div>
+        <div class="card-stats">
+            <div class="card-stat-box">
+                <div class="card-stat-label">GOALS</div>
+                <div class="card-stat-value" id="theodore-goals-card">0</div>
+            </div>
+            <div class="card-stat-box">
+                <div class="card-stat-label">ASSISTS</div>
+                <div class="card-stat-value" id="theodore-assists-card">0</div>
+            </div>
+            <div class="card-stat-box">
+                <div class="card-stat-label">WINS</div>
+                <div class="card-stat-value" id="theodore-wins-card">0</div>
+            </div>
+            <div class="card-stat-box">
+                <div class="card-stat-label">SATOSHIS</div>
+                <div class="card-stat-value" id="theodore-card-sats">0</div>
+            </div>
+        </div>
+        <div class="satoshi-meter">
+            <div class="satoshi-fill" id="theodore-meter" style="width: 0%;"></div>
+        </div>
+        <div class="satoshi-style">⚡ POWER STACKER ⚡</div>
+        <div class="superpower">🚀 ROCKET SKATES - Blazing speed down the wing!</div>
+    </div>
+
+    <div class="player-card" id="tate-card">
+        <span class="close-card" onclick="closePlayerCard('tate')">×</span>
+        <div class="card-header">
+            <div class="card-player-name">TATE</div>
+            <div class="card-nickname">"Tate the Great"</div>
+            <div class="card-number">#4</div>
+            <div class="card-team">Kingston Canadians</div>
+        </div>
+        <div class="sprite-container">
+            <canvas id="tate-sprite" class="player-sprite sprite-tate" width="80" height="120"></canvas>
+            <div class="puck" style="bottom: 30px; left: 40%;"></div>
+        </div>
+        <div class="card-stats">
+            <div class="card-stat-box">
+                <div class="card-stat-label">GOALS</div>
+                <div class="card-stat-value" id="tate-goals-card">0</div>
+            </div>
+            <div class="card-stat-box">
+                <div class="card-stat-label">ASSISTS</div>
+                <div class="card-stat-value" id="tate-assists-card">0</div>
+            </div>
+            <div class="card-stat-box">
+                <div class="card-stat-label">WINS</div>
+                <div class="card-stat-value" id="tate-wins-card">0</div>
+            </div>
+            <div class="card-stat-box">
+                <div class="card-stat-label">SATOSHIS</div>
+                <div class="card-stat-value" id="tate-card-sats">0</div>
+            </div>
+        </div>
+        <div class="satoshi-meter">
+            <div class="satoshi-fill" id="tate-meter" style="width: 0%;"></div>
+        </div>
+        <div class="satoshi-style">⛏️ GOAL MINER ⛏️</div>
+        <div class="superpower">✨ MAGIC HANDS - The puck sticks to his blade!</div>
+    </div>
+
+    <div class="player-card" id="emmett-card">
+        <span class="close-card" onclick="closePlayerCard('emmett')">×</span>
+        <div class="card-header">
+            <div class="card-player-name">EMMETT</div>
+            <div class="card-nickname">"Emmett the Jet"</div>
+            <div class="card-number">#7</div>
+            <div class="card-team">Metcalfe Jets</div>
+        </div>
+        <div class="sprite-container">
+            <canvas id="emmett-sprite" class="player-sprite sprite-emmett" width="80" height="120"></canvas>
+            <div class="puck" style="bottom: 40px; left: 30%; animation-delay: 0.5s;"></div>
+        </div>
+        <div class="card-stats">
+            <div class="card-stat-box">
+                <div class="card-stat-label">GOALS</div>
+                <div class="card-stat-value" id="emmett-goals-card">0</div>
+            </div>
+            <div class="card-stat-box">
+                <div class="card-stat-label">ASSISTS</div>
+                <div class="card-stat-value" id="emmett-assists-card">0</div>
+            </div>
+            <div class="card-stat-box">
+                <div class="card-stat-label">WINS</div>
+                <div class="card-stat-value" id="emmett-wins-card">0</div>
+            </div>
+            <div class="card-stat-box">
+                <div class="card-stat-label">SATOSHIS</div>
+                <div class="card-stat-value" id="emmett-card-sats">0</div>
+            </div>
+        </div>
+        <div class="satoshi-meter">
+            <div class="satoshi-fill" id="emmett-meter" style="width: 0%;"></div>
+        </div>
+        <div class="satoshi-style">🎯 ASSIST ACCUMULATOR 🎯</div>
+        <div class="superpower">👁️ X-RAY VISION - Sees passes nobody else can!</div>
+    </div>
+
+    <script>
+        /* 
+        ======================================
+        WEEKLY UPDATE INSTRUCTIONS:
+        
+        1. Find the player rows in the HTML above
+        2. Update the numbers between the <div> tags for:
+           - Goals (id ending in -goals-stat)
+           - Assists (id ending in -assists-stat)
+           - Wins (id ending in -wins-stat)
+        3. For special achievements, add in the bonus column:
+           - Hat Trick: <span class="special-bonus">HAT</span>
+           - Shutout: <span class="special-bonus">SHUT</span>
+        4. The Satoshis will calculate automatically
+        5. Save the file and upload to Netlify
+        
+        SATOSHI CALCULATION:
+        - Each Goal = 10,000 Satoshis
+        - Each Assist = 5,000 Satoshis
+        - Each Win = 8,000 Satoshis
+        - Special Bonus = 15,000 Satoshis
+        ======================================
+        */
+
+        // Player data
+        const playerData = {
+            theodore: {
+                name: "Theodore",
+                number: 16,
+                team: "Kingston Canadians",
+                nickname: "Thunder Ted",
+                colors: { primary: '#FF0000', secondary: '#FFFFFF' }
+            },
+            tate: {
+                name: "Tate",
+                number: 4,
+                team: "Kingston Canadians",
+                nickname: "Tate the Great",
+                colors: { primary: '#FF0000', secondary: '#FFFFFF' }
+            },
+            emmett: {
+                name: "Emmett",
+                number: 7,
+                team: "Metcalfe Jets",
+                nickname: "Emmett the Jet",
+                colors: { primary: '#008000', secondary: '#FFFFFF' }
+            }
+        };
+
+        // 8-bit sprite drawing functions
+        function drawPixelPlayer(canvasId, colors, frameCount = 0) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const pixelSize = 4;
+            const primary = colors.primary;
+            const secondary = colors.secondary;
+            
+            // Basic hockey player shape (8-bit style)
+            const playerPixels = [
+                // Helmet
+                [0,0,0,1,1,1,1,0,0,0],
+                [0,0,1,1,1,1,1,1,0,0],
+                [0,1,1,0,1,1,0,1,1,0],
+                [0,1,1,1,1,1,1,1,1,0],
+                // Face
+                [0,1,3,3,3,3,3,3,1,0],
+                [0,1,3,2,3,3,2,3,1,0],
+                [0,1,3,3,3,3,3,3,1,0],
+                // Jersey
+                [0,1,1,1,1,1,1,1,1,0],
+                [1,1,1,1,1,1,1,1,1,1],
+                [1,1,2,1,1,1,1,2,1,1],
+                [1,1,1,1,1,1,1,1,1,1],
+                [1,1,1,1,1,1,1,1,1,1],
+                [0,1,1,1,1,1,1,1,1,0],
+                // Shorts
+                [0,1,1,1,1,1,1,1,1,0],
+                [0,4,4,4,0,0,4,4,4,0],
+                [0,4,4,4,0,0,4,4,4,0],
+                // Legs
+                [0,1,1,0,0,0,0,1,1,0],
+                [0,1,1,0,0,0,0,1,1,0],
+                [0,1,1,0,0,0,0,1,1,0],
+                // Skates
+                [4,4,4,0,0,0,0,4,4,4],
+                [4,4,4,0,0,0,0,4,4,4]
+            ];
+            
+            // Animate based on frame
+            const offsetX = Math.sin(frameCount * 0.1) * 2;
+            const offsetY = Math.abs(Math.sin(frameCount * 0.2)) * 2;
+            
+            // Draw pixels
+            playerPixels.forEach((row, y) => {
+                row.forEach((pixel, x) => {
+                    if (pixel > 0) {
+                        switch(pixel) {
+                            case 1: ctx.fillStyle = primary; break;
+                            case 2: ctx.fillStyle = secondary; break;
+                            case 3: ctx.fillStyle = '#FFDBAC'; break; // Skin
+                            case 4: ctx.fillStyle = '#000000'; break; // Black
+                        }
+                        ctx.fillRect(
+                            (x * pixelSize) + offsetX + 10,
+                            (y * pixelSize) + offsetY + 10,
+                            pixelSize,
+                            pixelSize
+                        );
+                    }
+                });
+            });
+            
+            // Draw stick
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(50 + offsetX, 40 + offsetY, 3, 40);
+        }
+
+        // Animation loop for sprites
+        let animationFrame = 0;
+        function animateSprites() {
+            if (document.querySelector('.player-card.active')) {
+                drawPixelPlayer('theodore-sprite', playerData.theodore.colors, animationFrame);
+                drawPixelPlayer('tate-sprite', playerData.tate.colors, animationFrame + 10);
+                drawPixelPlayer('emmett-sprite', playerData.emmett.colors, animationFrame + 20);
+                animationFrame++;
+            }
+            requestAnimationFrame(animateSprites);
+        }
+        animateSprites();
+
+        // Loading Sequence Functions
+        function createSplitFlap() {
+            const container = document.getElementById('split-flap');
+            const text1 = "KINGSTON HOCKEY";
+            const text2 = "STAY HUMBLE";
+            const text3 = "STACK SATS ₿";
+            
+            // Create flaps for first message
+            for (let i = 0; i < text1.length; i++) {
+                if (text1[i] === ' ') {
+                    const space = document.createElement('div');
+                    space.style.width = '20px';
+                    container.appendChild(space);
+                } else {
+                    const flap = createFlapElement(text1[i]);
+                    container.appendChild(flap);
+                }
+            }
+            
+            // Animate first message
+            animateFlaps(0, text1);
+            
+            // After 3 seconds, switch to second message
+            setTimeout(() => {
+                container.innerHTML = '';
+                for (let i = 0; i < text2.length; i++) {
+                    if (text2[i] === ' ') {
+                        const space = document.createElement('div');
+                        space.style.width = '20px';
+                        container.appendChild(space);
+                    } else {
+                        const flap = createFlapElement(text2[i], 'black');
+                        container.appendChild(flap);
+                    }
+                }
+                animateFlaps(0, text2);
+                
+                // Add third line
+                setTimeout(() => {
+                    const br = document.createElement('div');
+                    br.style.width = '100%';
+                    br.style.height = '10px';
+                    container.appendChild(br);
+                    
+                    for (let i = 0; i < text3.length; i++) {
+                        if (text3[i] === ' ') {
+                            const space = document.createElement('div');
+                            space.style.width = '20px';
+                            container.appendChild(space);
+                        } else {
+                            const flap = createFlapElement(text3[i], 'orange');
+                            container.appendChild(flap);
+                        }
+                    }
+                    animateFlaps(text2.length, text3);
+                }, 500);
+            }, 3000);
+        }
+
+        function createFlapElement(letter, colorClass = '') {
+            const flap = document.createElement('div');
+            flap.className = 'split-flap';
+            
+            const top = document.createElement('div');
+            top.className = `flap flap-top ${colorClass}`;
+            top.textContent = letter;
+            
+            const bottom = document.createElement('div');
+            bottom.className = `flap flap-bottom ${colorClass}`;
+            bottom.textContent = letter;
+            
+            flap.appendChild(top);
+            flap.appendChild(bottom);
+            
+            return flap;
+        }
+
+        function animateFlaps(startIndex, text) {
+            const flaps = document.querySelectorAll('.split-flap');
+            let index = 0;
+            
+            for (let i = startIndex; i < flaps.length && index < text.length; i++) {
+                if (text[index] !== ' ') {
+                    setTimeout(() => {
+                        flaps[i].querySelector('.flap-top').style.animation = 'flipTop 0.5s ease-in-out';
+                        flaps[i].querySelector('.flap-bottom').style.animation = 'flipBottom 0.5s ease-in-out';
+                        
+                        // Add click sound effect (visual feedback)
+                        const sound = document.createElement('div');
+                        sound.style.position = 'absolute';
+                        sound.style.color = '#FFB300';
+                        sound.style.fontSize = '8px';
+                        sound.style.opacity = '0.5';
+                        sound.textContent = 'click';
+                        sound.style.top = '80px';
+                        sound.style.left = i * 60 + 'px';
+                        flaps[i].appendChild(sound);
+                        setTimeout(() => sound.remove(), 200);
+                    }, index * 50);
+                }
+                index++;
+            }
+        }
+
+        // Opendime Animation
+        function showOpendime() {
+            const splitFlap = document.getElementById('split-flap');
+            const opendimeContainer = document.getElementById('opendime-container');
+            
+            splitFlap.style.opacity = '0';
+            setTimeout(() => {
+                splitFlap.style.display = 'none';
+                opendimeContainer.style.opacity = '1';
+                
+                setTimeout(() => {
+                    document.getElementById('opendime-fill').style.height = '100%';
+                    setTimeout(() => {
+                        document.getElementById('btc-logo').style.opacity = '1';
+                        // Add pulse effect
+                        document.getElementById('btc-logo').style.animation = 'pulse 1s ease-in-out infinite';
+                    }, 2000);
+                }, 100);
+            }, 500);
+        }
+
+        // Terminal Animation with particle explosion
+        function showTerminal() {
+            const opendimeContainer = document.getElementById('opendime-container');
+            const terminalContainer = document.getElementById('terminal-container');
+            const terminal = document.getElementById('terminal');
+            
+            // Create particle explosion
+            const rect = opendimeContainer.getBoundingClientRect();
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = rect.left + rect.width/2 + 'px';
+                particle.style.top = rect.top + rect.height/2 + 'px';
+                particle.style.setProperty('--x', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.setProperty('--y', (Math.random() - 0.5) * 200 + 'px');
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+            
+            // Fade out Opendime
+            opendimeContainer.style.transform = 'translate(-50%, -50%) scale(1.5)';
+            opendimeContainer.style.opacity = '0';
+            
+            setTimeout(() => {
+                opendimeContainer.style.display = 'none';
+                terminalContainer.style.opacity = '1';
+                
+                const lines = [
+                    '> INITIATING SATOSHI CUP PROTOCOL...',
+                    '> CONNECTING TO BLOCKCHAIN...',
+                    '> LOADING PLAYER STATS...',
+                    '',
+                    'VERIFYING GOALS...    <span class="progress-bar">[████████░░] 80%</span>',
+                    'CALCULATING ASSISTS... <span class="progress-bar">[██████████] 100%</span>',
+                    'MINING REWARDS...     <span class="progress-bar">[██████████] 100%</span>',
+                    '',
+                    '> PROOF OF WORK COMPLETE'
+                ];
+                
+                lines.forEach((line, index) => {
+                    setTimeout(() => {
+                        const lineDiv = document.createElement('div');
+                        lineDiv.className = 'terminal-line';
+                        lineDiv.innerHTML = line;
+                        terminal.appendChild(lineDiv);
+                        
+                        if (index === lines.length - 1) {
+                            setTimeout(showMainSite, 1000);
+                        }
+                    }, index * 300);
+                });
+            }, 500);
+        }
+
+        // Show Main Site with glitch effect
+        function showMainSite() {
+            const loadingContainer = document.getElementById('loading-container');
+            const mainContainer = document.getElementById('main-container');
+            
+            // Add glitch effect
+            loadingContainer.style.animation = 'glitch 0.3s ease-in-out';
+            
+            setTimeout(() => {
+                loadingContainer.classList.add('hidden');
+                setTimeout(() => {
+                    loadingContainer.style.display = 'none';
+                    mainContainer.style.display = 'block';
+                    calculateAllSatoshis();
+                    createBitcoinRain();
+                }, 1000);
+            }, 300);
+        }
+
+        // Create Bitcoin rain effect
+        function createBitcoinRain() {
+            setInterval(() => {
+                if (Math.random() > 0.8) {
+                    const btc = document.createElement('div');
+                    btc.className = 'btc-rain btc-symbol';
+                    btc.textContent = '₿';
+                    btc.style.left = Math.random() * window.innerWidth + 'px';
+                    btc.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    document.body.appendChild(btc);
+                    setTimeout(() => btc.remove(), 5000);
+                }
+            }, 2000);
+        }
+
+        // Calculate Satoshis with bonus support
+        function calculateAllSatoshis() {
+            const players = ['theodore', 'tate', 'emmett'];
+            players.forEach(player => {
+                calculatePlayerSatoshis(player);
+            });
+        }
+
+        function calculatePlayerSatoshis(player) {
+            const goals = parseInt(document.getElementById(`${player}-goals-stat`).textContent) || 0;
+            const assists = parseInt(document.getElementById(`${player}-assists-stat`).textContent) || 0;
+            const wins = parseInt(document.getElementById(`${player}-wins-stat`).textContent) || 0;
+            const bonusElement = document.getElementById(`${player}-bonus`);
+            const hasBonus = bonusElement && bonusElement.querySelector('.special-bonus');
+            const bonusAmount = hasBonus ? 15000 : 0;
+            
+            // Calculate satoshis: Goals = 10k, Assists = 5k, Wins = 8k, Bonus = 15k
+            const satoshis = (goals * 10000) + (assists * 5000) + (wins * 8000) + bonusAmount;
+            
+            // Update leaderboard with flip animation
+            const satsElement = document.getElementById(`${player}-sats`);
+            const oldValue = parseInt(satsElement.textContent.replace(/,/g, '')) || 0;
+            
+            if (oldValue !== satoshis) {
+                satsElement.classList.add('flip-number');
+                setTimeout(() => {
+                    satsElement.textContent = satoshis.toLocaleString();
+                    satsElement.classList.remove('flip-number');
+                }, 300);
+            }
+            
+            // Update player card
+            document.getElementById(`${player}-goals-card`).textContent = goals;
+            document.getElementById(`${player}-assists-card`).textContent = assists;
+            document.getElementById(`${player}-wins-card`).textContent = wins;
+            document.getElementById(`${player}-card-sats`).textContent = satoshis.toLocaleString();
+            
+            // Update satoshi meter (max 500,000 sats)
+            const percentage = Math.min((satoshis / 500000) * 100, 100);
+            document.getElementById(`${player}-meter`).style.width = percentage + '%';
+        }
+
+        // Player Card Functions
+        function showPlayerCard(player) {
+            const card = document.getElementById(`${player}-card`);
+            card.classList.add('active');
+            
+            // Auto-close after 10 seconds
+            setTimeout(() => {
+                closePlayerCard(player);
+            }, 10000);
+        }
+
+        function closePlayerCard(player) {
+            const card = document.getElementById(`${player}-card`);
+            card.classList.remove('active');
+        }
+
+        // Initialize Loading Sequence
+        window.addEventListener('load', () => {
+            // Skip loading for development - set to true for production
+            const skipLoading = false;
+            
+            if (skipLoading) {
+                document.getElementById('loading-container').style.display = 'none';
+                document.getElementById('main-container').style.display = 'block';
+                calculateAllSatoshis();
+                createBitcoinRain();
+            } else {
+                createSplitFlap();
+                setTimeout(showOpendime, 6000);
+                setTimeout(showTerminal, 9000);
+            }
+        });
+
+        // Recalculate on page load (in case of updates)
+        document.addEventListener('DOMContentLoaded', calculateAllSatoshis);
+    </script>
+</body>
+</html>
